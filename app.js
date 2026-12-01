@@ -103,8 +103,8 @@ function renderHome() {
     <div class="mist-center">
       <h1 id="home-title" tabindex="-1"><span class="mist-chronos" aria-label="Chronos">CHRONOS</span><span class="mist-small">история сквозь века</span></h1>
       <nav class="mist-choice" aria-label="Разделы истории">
-        <a class="mist-button" href="#uzbekistan/7">История Узбекистана</a>
-        <a class="mist-button" href="#world/6">Мировая история</a>
+        <a class="mist-button" href="#lessons">Уроки</a>
+        <a class="mist-button" href="#explore">Интерактив</a>
       </nav>
     </div>
     <footer class="mist-bar">
@@ -120,6 +120,7 @@ function renderHome() {
 // Страница раздела в стиле главной: туман, крупный заголовок и ряд уроков-карточек.
 // kind: "uz" — история Узбекистана (7, 8 классы), "world" — всемирная история (6, 7 классы).
 function renderCourse(kind, grade) {
+  try { localStorage.setItem(kind === "uz" ? "chronos.lastUz" : "chronos.lastWorld", grade); } catch {}
   const uz = kind === "uz";
   const key = uz ? grade : "w" + grade;
   const entries = uzCourses[key];
@@ -145,12 +146,12 @@ function renderCourse(kind, grade) {
     <div class="mist-fog" aria-hidden="true"><i></i><i></i><i></i></div>
     <header class="course-top">
       <a class="course-brand" href="#home">CHRONOS</a>
-      <a class="course-journal" href="#journal">Журнал <span>${Object.keys(results).length}/${studyChapters.length}</span></a>
+      <span class="course-links"><a class="course-journal" href="#explore">Интерактив</a><a class="course-journal" href="#journal">Журнал <span>${Object.keys(results).length}/${studyChapters.length}</span></a></span>
     </header>
     <div class="course-head">
-      <h1 id="course-title" tabindex="-1">${uz ? "История Узбекистана" : "Мировая история"}</h1>
+      <h1 id="course-title" tabindex="-1">Уроки</h1>
+      <nav class="course-grades course-subject" aria-label="Предмет"><a href="#uzbekistan/${localStorage.getItem("chronos.lastUz") ?? "7"}" ${uz ? 'aria-current="page"' : ""}>История Узбекистана</a><a href="#world/${localStorage.getItem("chronos.lastWorld") ?? "6"}" ${uz ? "" : 'aria-current="page"'}>Всемирная история</a></nav>
       <nav class="course-grades" aria-label="Класс">${(uz ? ["7", "8"] : ["6", "7"]).map(value => `<a href="#${uz ? "uzbekistan" : "world"}/${value}" ${value === grade ? 'aria-current="page"' : ""}>${value} класс</a>`).join("")}</nav>
-      ${uz ? "" : `<nav class="course-grades course-more" aria-label="Другие разделы"><a href="#people">Великие люди</a><a href="#discoveries">Открытия</a></nav>`}
     </div>
     ${catalog}
     ${uzReviews[key].some(review => !review.quarter) ? `<footer class="course-foot">${finalUnlocked(key) ? `<a class="course-check" href="#review/uz-final-${key}">Проверь себя</a>`
@@ -190,6 +191,17 @@ function route() {
   if (hash === "people" || hash === "discoveries") {
     updateNavigation(hash);
     renderRuler(hash);
+    return;
+  }
+  const exploreMatch = /^explore(?:\/(web|parallel|dynasty|museum)(?:\/(.*))?)?$/.exec(hash);
+  if (exploreMatch) {
+    updateNavigation("explore");
+    renderExplore(exploreMatch[1], exploreMatch[2]);
+    return;
+  }
+  if (hash === "lessons") {
+    updateNavigation("uzbekistan");
+    renderCourse("uz", localStorage.getItem("chronos.lastUz") ?? "7");
     return;
   }
   if (hash === "world" || hash === "timeline" || worldGrade) {

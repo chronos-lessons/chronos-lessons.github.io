@@ -24,10 +24,8 @@ function renderRuler(kindId) {
     <div class="mist-sky" aria-hidden="true"></div>
     <header class="course-top">
       <a class="course-brand" href="#home">CHRONOS</a>
-      <nav class="course-grades" aria-label="Раздел мировой истории">
-        <a href="#world/6">Уроки</a><a href="#people" ${kindId === "people" ? 'aria-current="page"' : ""}>Великие люди</a><a href="#discoveries" ${kindId === "discoveries" ? 'aria-current="page"' : ""}>Открытия</a>
-      </nav>
-      <a class="course-journal" href="#journal">Журнал <span>${Object.keys(results).length}/${studyChapters.length}</span></a>
+      ${worldTabs(kindId)}
+      <span class="course-links"><a class="course-journal" href="#lessons">Уроки</a><a class="course-journal" href="#journal">Журнал <span>${Object.keys(results).length}/${studyChapters.length}</span></a></span>
     </header>
     <h1 id="people-title" class="visually-hidden" tabindex="-1">${kind.title}</h1>
     <aside class="people-stats" aria-live="polite">
@@ -50,6 +48,7 @@ function renderRuler(kindId) {
     <nav class="people-filters" aria-label="Фильтр">${kind.tags().map(([id, label]) => `<button type="button" data-tag="${id}" aria-pressed="${id === "all"}">${label}</button>`).join("")}</nav>
   </section>`);
   connectRuler(kind);
+  revealTab();
 }
 
 function rulerYear(year) {
