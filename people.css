@@ -68,4 +68,10 @@ body.motion-on .p-card.is-active .p-body h3 { animation: p-rise .7s cubic-bezier
 .people[data-kind="discoveries"] .p-card.is-active { background: #f9f6efbf; }
 .people[data-kind="discoveries"] .p-photo { background: radial-gradient(circle at 50% 28%, #e9e1d28c, #cfc6b47a); }
 .people[data-kind="discoveries"] .people-stats { background: #f9f6ef99; backdrop-filter: blur(8px); box-shadow: 0 10px 30px #3a302014; }
+
+.light-mode .people .p-card, .light-mode .people .people-stats,
+.light-mode .people .people-filters button { backdrop-filter: none; }
+.light-mode .people .p-card { will-change: auto; transition: none; }
+.light-mode .people .p-photo img { filter: none; transition: none; }
+.light-mode .people-play[hidden] { display: none; }
 .people[data-kind="discoveries"] .p-mark span { background: #f1ebdf99; }

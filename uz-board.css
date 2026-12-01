@@ -294,6 +294,25 @@ body.motion-on .l-sheet:not([hidden]) { animation: l-sheet .35s cubic-bezier(.2,
 .done-button:hover { background: #f4ecdb22; }
 .done-button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #17130b; }
 .finale-links .locked { padding: 14px 22px; border-radius: 999px; border: 1px dashed #f4ecdb33; color: #f4ecdb66; font: 600 15px var(--sans); }
+
+.light-mode .lesson .l-layer, .light-mode .lesson .l-img, .light-mode .lesson .l-figure img {
+  will-change: auto;
+  transition: none;
+  transform: none;
+  filter: none;
+}
+.light-mode .lesson .l-layer { inset: 0; }
+.light-mode .lesson .l-art::after { transition: none; }
+.light-mode .lesson:not(.is-cinematic) .l-art::after { background: #080b09ed; }
+.light-mode .lesson .l-dust, .light-mode .lesson .l-mist { display: none; }
+.light-mode .lesson .l-home, .light-mode .lesson .l-menu-btn,
+.light-mode .lesson .l-nav button, .light-mode .lesson .done-button { backdrop-filter: none; }
+.light-mode .lesson .beat { transition: none; }
+.light-mode .lesson .beat:not(.on) { transform: none; filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body.light-mode:not(.motion-on) .l-slide.enter > * { animation: chronos-arrive 200ms ease-out both; }
+  .light-mode .lesson .beat { transition: opacity 140ms ease-out; }
+}
 .l-sheet [data-action="music"] { min-height: 40px; padding: 8px 14px; border: 1px solid #231d1426; border-radius: 999px; background: #fff; color: #231d14 !important; font: 600 14px var(--sans); cursor: pointer; }
 .l-sheet [data-action="music"][aria-pressed="true"] { background: #231d14; color: #f6efe1 !important; }
 

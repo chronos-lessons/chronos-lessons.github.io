@@ -163,7 +163,7 @@ function connectRuler(kind) {
 
   // ——— линейка со шкалой ———
   function buildRuler() {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = motion() ? Math.min(devicePixelRatio || 1, 2) : 1;
     barW = ruler.clientWidth;
     barH = ruler.clientHeight;
     canvas.width = Math.round(barW * ratio);
@@ -321,7 +321,7 @@ function connectRuler(kind) {
       const z = d >= 0 ? -d * 430 : -d * 760;
       const lift = d >= 0 ? -d * 1.5 : 0;
       const opacity = d < 0 ? clamp(1 + d * .95, 0, 1) : clamp(1 - Math.max(0, d - 2.2) * .2, .12, 1);
-      const blur = d > 2.4 ? Math.min(3.5, (d - 2.4) * 1.1) : 0;
+      const blur = motion() && d > 2.4 ? Math.min(3.5, (d - 2.4) * 1.1) : 0;
       card.style.transform = `translate3d(calc(-50% + ${x}vw), calc(-50% + ${lift}vh), ${z}px)`;
       card.style.opacity = opacity.toFixed(3);
       card.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "";
@@ -343,7 +343,10 @@ function connectRuler(kind) {
   }
 
   // ——— движение ———
-  const touch = () => { lastTouch = performance.now(); };
+  const schedule = () => {
+    if (frame === undefined) frame = requestAnimationFrame(tick);
+  };
+  const touch = () => { lastTouch = performance.now(); schedule(); };
   const goTo = index => {
     wrap = null;
     target = spots[clamp(index, 0, list.length - 1)] ?? 0;
@@ -356,6 +359,7 @@ function connectRuler(kind) {
   };
 
   function tick(now) {
+    frame = undefined;
     const dt = Math.min(.1, (now - last) / 1000);
     last = now;
     if (!stage.isConnected) return;
@@ -375,11 +379,12 @@ function connectRuler(kind) {
         if (pos >= lastSpot() + 1) wrap = { t: 0, from: pos, to: 0 };
         paintRoad();
       } else if (Math.abs(target - pos) > .0008) {
-        pos += (target - pos) * (motion() ? .11 : 1);
+        const delta = target - pos;
+        pos += motion() ? delta * .11 : Math.abs(delta) < .035 ? delta : delta * .5;
         paintRoad();
       }
     }
-    frame = requestAnimationFrame(tick);
+    if (motion() || (!document.hidden && Math.abs(target - pos) > .0008)) schedule();
   }
 
   stage.addEventListener("wheel", event => {
@@ -474,12 +479,22 @@ function connectRuler(kind) {
   }, { signal });
 
   addEventListener("resize", () => { buildRuler(); paintRoad(true); }, { signal });
+  const updateRoadMotion = () => {
+    const enabled = motion();
+    playButton.hidden = !enabled;
+    if (!enabled) wrap = null;
+    buildRuler();
+    paintRoad(true);
+    if (enabled) schedule();
+  };
+  document.addEventListener("chronos-motion", updateRoadMotion, { signal });
 
   build();
-  pos = target = 0;
-  paintRoad(true);
+  playButton.hidden = !motion();
   lastTouch = performance.now() - 2000;
-  if (motion()) setTimeout(() => { if (performance.now() - lastTouch < 6000) goTo(1); }, 900);
-  frame = requestAnimationFrame(tick);
+  if (motion()) {
+    schedule();
+    setTimeout(() => { if (stage.isConnected && motion() && performance.now() - lastTouch < 6000) goTo(1); }, 900);
+  }
   signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
 }

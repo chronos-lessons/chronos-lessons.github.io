@@ -146,3 +146,20 @@ body.motion-on .site-tools .music-toggle[aria-pressed="true"] svg { animation: m
 /* Страница раздела прокручивается, если уроки не помещаются в экран. */
 .mist-home.course { height: auto; min-height: 100svh; overflow: clip; justify-content: flex-start; padding-bottom: 56px; }
 .course-foot { position: relative; z-index: 5; display: flex; justify-content: center; padding-top: 8px; }
+
+/* Статичный фон с коротким появлением, без полноэкранных фильтров. */
+.light-mode .mist-walkers, .light-mode .mist-center { transform: none; transition: none; }
+.light-mode .mist-fog i { filter: none; }
+.light-mode .mist-fog i:not(:first-child) { display: none; }
+.light-mode .walker img, .light-mode .mist-chronos, .light-mode .course-img img {
+  filter: none;
+  transition: none;
+}
+.light-mode .walker img { opacity: .36; }
+.light-mode .mist-button, .light-mode .course-check, .light-mode .site-tools button { backdrop-filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .light-mode .mist-center { animation: chronos-arrive 240ms ease-out both; }
+}
+@keyframes chronos-arrive {
+  from { opacity: 0; transform: translateY(5px); }
+}

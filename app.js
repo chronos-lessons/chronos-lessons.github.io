@@ -3,23 +3,38 @@ const siteTools = document.getElementById("site-tools");
 const motionToggle = siteTools.querySelector('[data-action="motion"]');
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const motionKey = "history-chronicles.motion.v1";
+const device = globalThis.navigator;
+const lightByDefault = /Android/i.test(device?.userAgentData?.platform ?? "") ||
+  /Android/i.test(device?.userAgent ?? "") ||
+  (matchMedia("(pointer: coarse)").matches &&
+    ((device?.hardwareConcurrency > 0 && device.hardwareConcurrency <= 4) ||
+      (device?.deviceMemory > 0 && device.deviceMemory <= 4)));
 let motionPreference;
 try {
   motionPreference = localStorage.getItem(motionKey);
 } catch {
   // The setting can still be changed for this tab.
 }
+if (/(?:^\?|&)light=1(?:&|$)/.test(globalThis.location?.search ?? "")) motionPreference = "off";
+
+const liteMode = () => document.body.classList.contains("light-mode");
+const motionText = enabled => enabled ? "Анимация вкл." : "Лёгкий режим";
 
 function updateMotion() {
-  const enabled = !reducedMotion.matches && motionPreference !== "off";
+  const enabled = !reducedMotion.matches && (motionPreference === "on" ||
+    (motionPreference !== "off" && !lightByDefault));
+  const changed = liteMode() === enabled;
   document.body.classList.toggle("motion-on", enabled);
+  document.body.classList.toggle("light-mode", !enabled);
   const controls = document.querySelectorAll('[data-action="motion"]');
   for (const control of controls) {
     control.setAttribute("aria-pressed", String(enabled));
-    control.textContent = enabled ? "Анимация вкл." : "Анимация выкл.";
+    control.textContent = motionText(enabled);
     control.disabled = reducedMotion.matches;
-    control.title = reducedMotion.matches ? "Движение ограничено настройками устройства" : "";
+    control.title = reducedMotion.matches ? "Движение ограничено настройками устройства"
+      : enabled ? "Включить лёгкий режим" : "Включить полную анимацию";
   }
+  if (changed) document.dispatchEvent?.(new Event("chronos-motion"));
 }
 
 function toggleMotion() {
@@ -34,7 +49,7 @@ function toggleMotion() {
 
 function motionControl() {
   const enabled = document.body.classList.contains("motion-on");
-  return `<button class="motion-toggle" type="button" data-action="motion" aria-pressed="${enabled}" ${reducedMotion.matches ? "disabled" : ""}>Анимация ${enabled ? "вкл." : "выкл."}</button>`;
+  return `<button class="motion-toggle" type="button" data-action="motion" aria-pressed="${enabled}" ${reducedMotion.matches ? "disabled" : ""}>${motionText(enabled)}</button>`;
 }
 
 reducedMotion.addEventListener("change", updateMotion);
@@ -82,9 +97,9 @@ function renderHome() {
   paint(`<section class="stage mist-home" aria-labelledby="home-title">
     <div class="mist-sky" aria-hidden="true"></div>
     <div class="mist-walkers" aria-hidden="true"></div>
-    <div class="mist-light" aria-hidden="true"></div>
+    ${liteMode() ? "" : '<div class="mist-light" aria-hidden="true"></div>'}
     <div class="mist-fog" aria-hidden="true"><i></i><i></i><i></i></div>
-    <canvas class="mist-dust" aria-hidden="true"></canvas>
+    ${liteMode() ? "" : '<canvas class="mist-dust" aria-hidden="true"></canvas>'}
     <div class="mist-center">
       <h1 id="home-title" tabindex="-1"><span class="mist-chronos" aria-label="Chronos">CHRONOS</span><span class="mist-small">история сквозь века</span></h1>
       <nav class="mist-choice" aria-label="Разделы истории">
@@ -109,7 +124,7 @@ function renderCourse(kind, grade) {
   const key = uz ? grade : "w" + grade;
   const entries = uzCourses[key];
   const renderList = (chapters, first = 0) => `<ol class="course-list" start="${first + 1}">${chapters.map((chapter, index) => `<li style="--i:${Math.min(index, 14)}"><a class="course-card" href="#story/${chapter.id}/1">
-    <span class="course-img"><img src="assets/${chapter.cover.split("|")[0]}.webp" data-chain="${chapter.cover}" alt="" loading="lazy" draggable="false"></span>
+    <span class="course-img"><img src="assets/thumbs/${chapter.cover.split("|")[0]}.jpg" data-thumbnail data-chain="${chapter.cover}" alt="" loading="lazy" decoding="async" draggable="false"></span>
     <span class="course-num">${String(first + index + 1).padStart(2, "0")}${lessonsDone[chapter.id] ? "<em>✓ пройдено</em>" : ""}</span>
     <span class="course-year">${chapter.year}${chapter.part ? ` · Часть ${chapter.part}` : ""}</span>
     <span class="course-name">${chapter.title}</span>
@@ -218,6 +233,11 @@ document.addEventListener("error", event => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.dataset.chain) return;
   const names = img.dataset.chain.split("|");
+  if (img.hasAttribute("data-thumbnail")) {
+    img.removeAttribute("data-thumbnail");
+    img.src = `assets/${names[0]}.webp`;
+    return;
+  }
   const step = Number(img.dataset.step ?? 0) + 1;
   if (step >= names.length) return;
   img.dataset.step = step;

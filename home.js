@@ -23,6 +23,7 @@ function connectHome() {
   let side = 0;
   const recent = [];
   const motion = () => document.body.classList.contains("motion-on");
+  document.addEventListener("chronos-motion", renderHome, { signal });
 
   // Глубина: 0 — далеко в тумане, 1 — совсем близко.
   function spawn(depth = Math.random(), still = false) {
@@ -57,13 +58,11 @@ function connectHome() {
     });
   }
 
+  if (!motion()) {
+    spawn(.82, true);
+    return;
+  }
   const start = () => {
-    if (!motion()) {
-      lane.innerHTML = "";
-      spawn(.95, true);
-      spawn(.45, true);
-      return;
-    }
     spawn(.9);
     setTimeout(() => spawn(.35), 1200);
     setTimeout(() => spawn(.65), 4200);
@@ -94,6 +93,7 @@ function connectHome() {
   // Пыль времени: медленные золотистые частицы, которые расступаются перед курсором.
   const canvas = stage.querySelector(".mist-dust");
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   let width = 0;
   let height = 0;
   const resize = () => {

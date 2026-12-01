@@ -203,7 +203,7 @@ function sourceHtml(slide) {
   const showFigure = photo || !source.textOnly;
   return `<div class="source-layout${showFigure ? "" : " source-text-only"}">
     ${showFigure ? `<figure class="source-figure${photo ? " lens-on" : ""}" ${photo ? `data-lens style="--src:url('assets/${file}')"` : ""}>
-      <img src="assets/${file}" ${photo ? "" : `data-chain="${chain}"`} alt="${photo ? photo.label : ""}" draggable="false">
+      <img src="assets/${file}" ${photo ? "" : `data-chain="${chain}"`} alt="${photo ? photo.label : ""}" decoding="async" draggable="false">
       ${photo ? '<span class="lens-glass" aria-hidden="true"></span>' : ""}
       <figcaption>${photo ? `${photo.label} ${sourceLink(photo.source)}` : "Художественная иллюстрация"}</figcaption>
     </figure>` : ""}
@@ -541,47 +541,63 @@ function startStory(chapter, slideIndex = 0) {
 // Картина: первый существующий файл из списка «a|b».
 function setArt(spec) {
   if (story.artKey === spec) return;
-  story.artKey = spec;
+  const session = story;
+  session.artKey = spec;
   const candidates = spec.split("|");
   const host = story.el.querySelector(".l-art");
   const tryLoad = index => {
     const image = new Image();
     image.onload = () => {
-      if (story.artKey !== spec) return;
+      if (story !== session || session.artKey !== spec) return;
       const layer = document.createElement("div");
-      layer.className = "l-layer";
+      const light = liteMode();
+      layer.className = light ? "l-layer in" : "l-layer";
       layer.append(image);
       image.className = "l-img";
       image.alt = "";
       image.draggable = false;
-      host.append(layer);
-      setTimeout(() => layer.classList.add("in"), 20);
       const old = [...host.children].filter(node => node !== layer);
-      setTimeout(() => old.forEach(node => node.remove()), 1300);
+      host.append(layer);
+      if (light) old.forEach(node => node.remove());
+      else {
+        setTimeout(() => layer.classList.add("in"), 20);
+        setTimeout(() => old.forEach(node => node.remove()), 1300);
+      }
     };
-    image.onerror = () => { if (index + 1 < candidates.length) tryLoad(index + 1); };
+    image.onerror = () => {
+      if (story === session && session.artKey === spec && index + 1 < candidates.length) tryLoad(index + 1);
+    };
+    image.decoding = "async";
     image.src = `assets/${candidates[index]}.webp`;
   };
   tryLoad(0);
 }
 
 function setFigure(name) {
+  const session = story;
   const host = story.el.querySelector(".l-figure");
   if (story.figure === name) return;
   story.figure = name;
   host.classList.remove("on");
-  setTimeout(() => { if (story.figure === name) host.innerHTML = ""; }, name ? 0 : 600);
+  if (liteMode() || name) host.innerHTML = "";
+  else setTimeout(() => { if (story === session && session.figure === name) host.innerHTML = ""; }, 600);
   if (!name) return;
   const image = new Image();
   image.alt = "";
   image.draggable = false;
+  image.decoding = "async";
   image.onload = () => {
-    if (story.figure !== name) return;
+    if (story !== session || session.figure !== name) return;
     host.innerHTML = "";
     host.append(image);
-    requestAnimationFrame(() => host.classList.add("on"));
+    if (liteMode()) host.classList.add("on");
+    else requestAnimationFrame(() => host.classList.add("on"));
   };
   image.src = `assets/figures/${name}.webp`;
+}
+
+function setSlideArt(slide) {
+  setArt(liteMode() && !cinematic.includes(slide.kind) ? story.chapter.cover : slide.img);
 }
 
 function showSlide(index, { showAll = false } = {}) {
@@ -594,9 +610,9 @@ function showSlide(index, { showAll = false } = {}) {
   panel.innerHTML = slideBuilders[slide.kind](slide);
   panel.scrollTop = 0;
   panel.classList.remove("enter");
-  void panel.offsetWidth;
+  // New slide children start their own entrance animation.
   panel.classList.add("enter");
-  setArt(slide.img);
+  setSlideArt(slide);
   setFigure(slide.kind === "story" ? slide.figure : null);
   story.beats = [...panel.querySelectorAll(".beat")];
   story.shown = 0;
@@ -609,7 +625,7 @@ function showSlide(index, { showAll = false } = {}) {
   const count = panel.querySelector(".count");
   if (count && document.body.classList.contains("motion-on")) animateCount(count);
   const next = story.slides[index + 1];
-  if (next) next.img.split("|").forEach(name => { new Image().src = `assets/${name}.webp`; });
+  if (next && !liteMode()) new Image().src = `assets/${next.img.split("|")[0]}.webp`;
 }
 
 function animateCount(node) {
@@ -769,13 +785,13 @@ function clearInk() {
 
 function inkSetup() {
   const canvas = story.el.querySelector(".l-ink");
-  const ratio = devicePixelRatio || 1;
+  const ratio = liteMode() ? 1 : Math.min(devicePixelRatio || 1, 2);
   const bounds = story.el.getBoundingClientRect();
   canvas.width = Math.round(bounds.width * ratio);
   canvas.height = Math.round(bounds.height * ratio);
   const ctx = canvas.getContext("2d");
   ctx.scale(ratio, ratio);
-  Object.assign(ctx, { lineCap: "round", lineJoin: "round", lineWidth: 5, strokeStyle: "#ffd36b", shadowColor: "#0009", shadowBlur: 3 });
+  Object.assign(ctx, { lineCap: "round", lineJoin: "round", lineWidth: 5, strokeStyle: "#ffd36b", shadowColor: "#0009", shadowBlur: liteMode() ? 0 : 3 });
   story.ink = { canvas, ctx };
   let last = null;
   canvas.addEventListener("pointerdown", event => { last = [event.offsetX, event.offsetY]; canvas.setPointerCapture(event.pointerId); });
@@ -855,19 +871,29 @@ function connectBoard() {
   const signal = timelineSession.signal;
   let idle;
   const wake = () => {
-    board.classList.remove("idle");
     clearTimeout(idle);
-    idle = setTimeout(() => board.classList.add("idle"), 3500);
+    board.classList.remove("idle");
+    if (!liteMode()) idle = setTimeout(() => board.classList.add("idle"), 3500);
   };
   wake();
   signal.addEventListener("abort", () => clearTimeout(idle), { once: true });
+  document.addEventListener("chronos-motion", () => {
+    wake();
+    setSlideArt(story.slides[story.si]);
+  }, { signal });
 
   board.addEventListener("pointermove", event => {
-    wake();
-    const bounds = board.getBoundingClientRect();
-    board.style.setProperty("--px", (((event.clientX - bounds.left) / bounds.width - .5) * 2).toFixed(3));
-    board.style.setProperty("--py", (((event.clientY - bounds.top) / bounds.height - .5) * 2).toFixed(3));
-    if (story.tool === "laser") board.querySelector(".l-laser").style.transform = `translate(${event.clientX - bounds.left}px, ${event.clientY - bounds.top}px)`;
+    const animate = !liteMode() && event.pointerType !== "touch";
+    const laser = story.tool === "laser";
+    if (animate || laser) {
+      const bounds = board.getBoundingClientRect();
+      if (animate) {
+        wake();
+        board.style.setProperty("--px", (((event.clientX - bounds.left) / bounds.width - .5) * 2).toFixed(3));
+        board.style.setProperty("--py", (((event.clientY - bounds.top) / bounds.height - .5) * 2).toFixed(3));
+      }
+      if (laser) board.querySelector(".l-laser").style.transform = `translate(${event.clientX - bounds.left}px, ${event.clientY - bounds.top}px)`;
+    }
     const lens = event.target.closest?.("[data-lens]");
     if (lens) moveLens(lens, event);
   });
