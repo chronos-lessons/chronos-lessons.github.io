@@ -464,8 +464,14 @@ body.motion-on .frames-ready .cast-frames img {
 .journal-group .journal-list { margin-top: 11px; }
 .journal-list h3 { margin: 0; font: 400 clamp(17px, 2.7vw, 23px)/1.14 var(--display); }
 @media (max-width: 640px) {
-.journal-group .journal-list li { grid-template-columns: 54px minmax(0, 1fr) auto; }
-.journal-group .journal-year { font-size: 15px; overflow-wrap: anywhere; }
+  .journal {
+    padding-top: calc(30px + env(safe-area-inset-top));
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .journal-group .journal-list li { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .journal-group .journal-year { font-size: 14px; overflow-wrap: anywhere; }
+  .journal-list .button { min-height: 44px; padding-inline: 8px; }
+  .journal-list h3 { overflow-wrap: anywhere; }
 }
 /* Scenic depth and classroom slides */
 body.motion-on .uz-depth-air {
