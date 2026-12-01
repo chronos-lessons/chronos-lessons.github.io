@@ -1,0 +1,71 @@
+/* «Лента жизней / открытий»: перспективная дорога из прошлого и внизу линейка со шкалой */
+.people { display: block; height: 100svh; min-height: 560px; padding: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.people.dragging { cursor: grabbing; }
+.people .course-top { position: absolute; z-index: 20; left: 0; right: 0; top: 0; padding-inline: clamp(20px, 4vw, 64px); }
+.people .course-grades { position: absolute; left: 50%; transform: translateX(-50%); }
+.road { position: absolute; z-index: 5; inset: 0; perspective: 1150px; perspective-origin: 50% 22%; overflow: hidden; }
+.road-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.road-stage { position: absolute; inset: 0; transform-style: preserve-3d; }
+.road-year { position: absolute; z-index: 4; right: clamp(16px, 3vw, 54px); top: 66%; transform: translateY(-50%); color: #2b2620; opacity: .1; pointer-events: none; text-align: right;
+  font: 400 clamp(54px, 8.4vw, 150px)/1 Georgia, serif; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+
+.p-mark { position: absolute; left: 50%; top: 42%; display: flex; align-items: center; gap: 8px; pointer-events: none; color: #7c7468; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .08em; }
+.p-mark::before { content: ""; width: 34px; height: 1px; background: #2b262066; }
+.p-mark span { padding: 2px 8px; border-radius: 99px; background: #f1ebdfcc; }
+
+.p-card { position: absolute; left: 50%; top: 42%; width: clamp(250px, 24vw, 440px); display: grid; grid-template-columns: 33% 1fr; align-items: stretch; overflow: hidden;
+  border-radius: 18px; background: #f9f6efee; box-shadow: 0 24px 60px #3a30202e, 0 0 0 1px #2b262014; will-change: transform, opacity; backface-visibility: hidden; cursor: pointer; transition: width .6s cubic-bezier(.2,.8,.2,1), grid-template-columns .6s, box-shadow .6s; }
+.p-photo { position: relative; aspect-ratio: 2 / 3; background: radial-gradient(ellipse at 50% 62%, #efe7d6, #d4cab6); overflow: hidden; }
+.p-photo.has-img b { display: none; }
+.p-photo b { position: absolute; inset: 0; display: grid; place-items: center; color: #9a8760; font: 400 clamp(48px, 5vw, 84px) Georgia, serif; }
+.p-photo img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: grayscale(1) sepia(.2) contrast(1.05) brightness(1.02); transition: filter .8s ease; }
+.p-card.is-object { grid-template-columns: 44% 1fr; }
+.p-card.is-object.is-active { grid-template-columns: 47% 1fr; }
+.p-card.is-object .p-photo { aspect-ratio: auto; min-height: 112px; background: radial-gradient(ellipse at 50% 55%, #efe7d6aa, #d4cab680); }
+.p-card.is-object .p-photo img { object-position: 50% 50%; }
+.p-body { display: grid; align-content: start; gap: 4px; padding: clamp(14px, 1.4vw, 24px) clamp(14px, 1.4vw, 24px) clamp(14px, 1.4vw, 22px); min-width: 0; }
+.p-role { color: #9a7d4a; font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.p-body h3 { margin: 0; font: 400 clamp(20px, 1.9vw, 34px)/1.1 Georgia, serif; color: #2b2620; text-wrap: balance; }
+.p-years { color: #8d857a; font: 500 clamp(13px, 1vw, 17px) system-ui, sans-serif; letter-spacing: .04em; }
+.p-text { display: grid; max-height: 0; opacity: 0; overflow: hidden; margin: 0; color: #4d473f; font: 400 clamp(13px, 1.05vw, 18px)/1.5 system-ui, sans-serif; transition: max-height .7s ease, opacity .6s ease, margin .6s ease; }
+.p-link { justify-self: start; margin-top: 8px; padding: 8px 16px; border-radius: 999px; background: #2b2620; color: #f4ecdb; text-decoration: none; font: 600 13px system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .5s; }
+.p-card.is-active { grid-template-columns: 31% 1fr; width: clamp(330px, 35vw, 620px); box-shadow: 0 34px 80px #3a302040, 0 0 0 1px #2b262022; cursor: default; }
+.p-card.is-active .p-photo img { filter: none; }
+.p-card.is-active .p-text { max-height: 18em; opacity: 1; margin-top: 8px; }
+.p-card.is-active .p-link { opacity: 1; pointer-events: auto; }
+.p-card:not(.is-active):hover .p-photo img { filter: grayscale(.4) sepia(.1); }
+body.motion-on .p-card.is-active .p-body h3 { animation: p-rise .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes p-rise { from { opacity: 0; transform: translateY(10px); } }
+
+.people-stats { position: absolute; z-index: 12; left: clamp(16px, 3vw, 54px); top: 96px; width: clamp(200px, 17vw, 270px); padding: 18px 20px; border-radius: 16px; background: #f9f6efd9; backdrop-filter: blur(8px); box-shadow: 0 14px 40px #3a30201c; color: #2b2620; }
+.people-stats b { display: block; font: 400 24px Georgia, serif; }
+.people-stats p { margin: 6px 0 12px; color: #8d857a; font: 400 13px/1.45 system-ui, sans-serif; }
+.people-stats dl { display: grid; gap: 6px; margin: 0; }
+.people-stats dl div { display: flex; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1px solid #2b26201c; font: 500 13px system-ui, sans-serif; }
+.people-stats dt { color: #8d857a; } .people-stats dd { margin: 0; font: 400 17px Georgia, serif; font-variant-numeric: tabular-nums; }
+.people-play { position: absolute; z-index: 16; left: clamp(12px, 3vw, 48px); bottom: 160px; width: 34px; height: 34px; padding: 0; border: 1px solid #2b262033; border-radius: 50%; background: #f7f3ebcc; backdrop-filter: blur(6px); color: #4d473f; font: 700 10px system-ui, sans-serif; letter-spacing: -1px; cursor: pointer; }
+.people-play[aria-pressed="false"] { letter-spacing: 0; padding-left: 2px; }
+
+/* линейка со шкалой */
+.people-ruler { position: absolute; z-index: 15; left: clamp(12px, 3vw, 48px); right: clamp(12px, 3vw, 48px); bottom: 66px; height: 84px; border-radius: 10px; overflow: hidden; cursor: ew-resize; touch-action: none; box-shadow: 0 10px 30px #3a30201f, 0 0 0 1px #2b262022; outline-offset: 6px; }
+.people-ruler canvas { display: block; }
+.people-filters { position: absolute; z-index: 15; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding-inline: 16px; }
+.people-filters button { padding: 8px 16px; border: 1px solid #2b262033; border-radius: 999px; background: #f7f3ebcc; backdrop-filter: blur(6px); color: #4d473f; font: 600 13px system-ui, sans-serif; cursor: pointer; transition: background .3s, color .3s; }
+.people-filters button:hover { border-color: #2b2620; }
+.people-filters button[aria-pressed="true"] { background: #2b2620; border-color: #2b2620; color: #f4ecdb; }
+.people .mist-fog { z-index: 3; }
+.people .site-tools { bottom: 14px; }
+
+@media (max-width: 900px) {
+  .people-stats { display: none; }
+  .p-card, .p-card.is-active { width: min(86vw, 420px); grid-template-columns: 34% 1fr; }
+  .road-year { top: 20%; opacity: .1; }
+  .people .course-grades { position: static; transform: none; }
+}
+
+/* «Лента открытий» чуть прозрачнее: карточки и панель просвечивают туман и дорогу */
+.people[data-kind="discoveries"] .p-card { background: #f9f6efb0; backdrop-filter: blur(8px) saturate(1.1); box-shadow: 0 20px 50px #3a302022, 0 0 0 1px #2b262012; }
+.people[data-kind="discoveries"] .p-card.is-active { background: #f9f6efbf; }
+.people[data-kind="discoveries"] .p-photo { background: radial-gradient(circle at 50% 28%, #e9e1d28c, #cfc6b47a); }
+.people[data-kind="discoveries"] .people-stats { background: #f9f6ef99; backdrop-filter: blur(8px); box-shadow: 0 10px 30px #3a302014; }
+.people[data-kind="discoveries"] .p-mark span { background: #f1ebdf99; }
