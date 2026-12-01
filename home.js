@@ -58,8 +58,17 @@ function connectHome() {
     });
   }
 
-  if (!motion()) {
+  if (reducedMotion.matches) {
     spawn(.82, true);
+    return;
+  }
+  if (!motion()) {
+    spawn(.72);
+    // На слабой доске сцену движет CSS. Одновременно загружены не более двух фигур.
+    const timer = setInterval(() => {
+      if (!document.hidden && lane.children.length < 2) spawn(.45 + Math.random() * .35);
+    }, 9500);
+    signal.addEventListener("abort", () => clearInterval(timer), { once: true });
     return;
   }
   const start = () => {

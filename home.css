@@ -147,18 +147,32 @@ body.motion-on .site-tools .music-toggle[aria-pressed="true"] svg { animation: m
 .mist-home.course { height: auto; min-height: 100svh; overflow: clip; justify-content: flex-start; padding-bottom: 56px; }
 .course-foot { position: relative; z-index: 5; display: flex; justify-content: center; padding-top: 8px; }
 
-/* Статичный фон с коротким появлением, без полноэкранных фильтров. */
+/* Дымка и фигуры движутся без покадровой перерисовки средствами JavaScript. */
 .light-mode .mist-walkers, .light-mode .mist-center { transform: none; transition: none; }
 .light-mode .mist-fog i { filter: none; }
 .light-mode .mist-fog i:not(:first-child) { display: none; }
+.light-mode .mist-fog i:first-child { left: -12%; width: 124%; }
 .light-mode .walker img, .light-mode .mist-chronos, .light-mode .course-img img {
   filter: none;
   transition: none;
 }
-.light-mode .walker img { opacity: .36; }
+.light-mode .walker img { opacity: calc(.62 * var(--o)); }
+.light-mode .walker.awake img { opacity: .96; }
 .light-mode .mist-button, .light-mode .course-check, .light-mode .site-tools button { backdrop-filter: none; }
 @media (prefers-reduced-motion: no-preference) {
   .light-mode .mist-center { animation: chronos-arrive 240ms ease-out both; }
+  .light-mode .walker:not(.still) { animation-name: mist-walk-lite; animation-timing-function: ease-in-out; }
+  .light-mode .mist-home:not(.course) .mist-fog i:first-child { animation: fog-drift 48s ease-in-out infinite alternate; }
+  .light-mode .mist-chronos { animation: mist-title-lite 8s ease-in-out infinite alternate; }
+}
+@keyframes mist-walk-lite {
+  0% { transform: translateX(var(--from)); opacity: 0; }
+  24%, 70% { opacity: 1; }
+  100% { transform: translateX(var(--to)); opacity: 0; }
+}
+@keyframes mist-title-lite {
+  from { opacity: .82; }
+  to { opacity: 1; }
 }
 @keyframes chronos-arrive {
   from { opacity: 0; transform: translateY(5px); }
