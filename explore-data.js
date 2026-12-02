@@ -818,3 +818,12 @@ const dynastyNodeTags = {
   "ptolemies:caesar": "римлянин, отец Цезариона", "ptolemies:antony": "римлянин, муж Клеопатры",
   "shaybanids:ulugh": "Темурид, тесть Абулхайра", "qin-han:luzhi": "жена Лю Бана"
 };
+
+// Раздел музея для каждого экспоната (фильтры на странице коллекции).
+const artifactCategory = {
+  "standard-of-ur": "east", "hammurabi-code": "east", "ishtar-gate": "east", "cyrus-cylinder": "east", "behistun": "east", "daric": "east", "rosetta-stone": "east",
+  "lion-gate": "antique", "agamemnon-mask": "antique", "antikythera": "antique",
+  "pashupati": "asia", "ashoka-lion": "asia", "terracotta-army": "asia", "diamond-sutra": "asia",
+  "oxus-chariot": "ca", "tillya-tepe": "ca", "fayaz-tepe": "ca", "afrasiab-murals": "ca", "samanid-mausoleum": "ca", "gur-emir": "ca", "ulugh-observatory": "ca",
+  "bayeux": "middle", "gutenberg-bible": "middle"
+};
